@@ -1528,6 +1528,11 @@
   .snd:hover { border-color: rgba(250, 247, 241, .6); background: rgba(8, 7, 6, .6); }
   .snd:active { transform: scale(.94); }
   .snd:focus-visible { outline: 1px solid rgba(250, 247, 241, .7); outline-offset: 4px; }
+  .card:focus-visible, .idx:focus-visible, .oc__card:focus-visible,
+  .idxc__x:focus-visible, .outro__top:focus-visible {
+    outline: 1px solid rgba(23, 20, 15, .55);
+    outline-offset: 4px;
+  }
 
   .snd__bars {
     display: flex;
@@ -2749,6 +2754,32 @@
       bAng = a; bVel = v; bLast = 0;
       if (!bRaf) bRaf = requestAnimationFrame(badgeStep);
     }
+    // 键盘可达：照片卡、爱好清单行、工牌都能 Tab 到并用 Enter/空格触发
+    (function keyboardable() {
+      var seenCard = {};
+      ['.card', '.idx'].forEach(function (sel) {
+        var els = document.querySelectorAll(sel);
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (el.classList.contains('idx--more')) continue;
+          // 照片墙是同一批照片复制多份做无缝漂移，只有第一份进键盘序列与读屏
+          if (sel === '.card') {
+            if (seenCard[el.dataset.card]) { el.setAttribute('aria-hidden', 'true'); continue; }
+            seenCard[el.dataset.card] = 1;
+          }
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('role', 'button');
+          var label = el.dataset && el.dataset.card
+            ? '查看第 ' + el.dataset.card + ' 张照片'
+            : '展开「' + (el.querySelector('.idx__name') ? el.querySelector('.idx__name').textContent : '') + '」';
+          el.setAttribute('aria-label', label);
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+          });
+        }
+      });
+    })();
+
     if (badgeCard) {
       badgeCard.addEventListener('pointerdown', function (e) {
         if (bRaf) { cancelAnimationFrame(bRaf); bRaf = 0; }
@@ -2768,11 +2799,13 @@
         bImp = (e.clientX - bPrevX) / dtms;      // px/ms，稍后折算成角速度
         bPrevX = e.clientX; bPrevT = e.timeStamp;
       });
+      var bCancel = false;
       function endDrag() {
         if (!bDrag) return;
         bDrag = false;
         badgeCard.classList.remove('is-grab');
-        var isTap = bMoved < 7 && (performance.now() - bDownT) < 520;
+        var isTap = !bCancel && bMoved < 7 && (performance.now() - bDownT) < 520;
+        bCancel = false;
         if (isTap) {
           // 点一下：给一次相当于 4° 左右的摆幅，左右交替
           var dir = bTapDir = -(bTapDir || 1);
@@ -2785,9 +2818,19 @@
         if (!bRaf) bRaf = requestAnimationFrame(badgeStep);
       }
       badgeCard.addEventListener('pointerup', endDrag);
-      badgeCard.addEventListener('pointercancel', endDrag);
+      badgeCard.addEventListener('pointercancel', function () { bCancel = true; endDrag(); });
       badgeCard.addEventListener('pointerleave', endDrag);
       badgeCard.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      badgeCard.setAttribute('tabindex', '0');
+      badgeCard.setAttribute('role', 'button');
+      badgeCard.setAttribute('aria-label', '点按或拖拽工牌');
+      badgeCard.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          bTapDir = -(bTapDir || 1);
+          badgeKick(bTapDir * 0.6, bTapDir * 22);
+        }
+      });
     }
 
     function renderAt(p) {
