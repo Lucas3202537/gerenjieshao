@@ -1148,7 +1148,33 @@
       width: 140px; padding-right: 0;
       zoom: var(--bs, 1);
     }
-    .oc__strap { height: 180px; }
+    /* 绳带：两条斜臂交于卡扣，出屏后自然消失 */
+    .oc__strap {
+      position: relative;
+      width: 26px;
+      height: 180px;
+      background: none;
+      box-shadow: none;
+      -webkit-mask-image: none; mask-image: none;
+    }
+    .oc__strap::before,
+    .oc__strap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      width: 22px;
+      height: 240px;
+      margin-left: -11px;
+      transform-origin: 50% 100%;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, rgba(0,0,0,0) 1px 4px),
+        linear-gradient(90deg, #0a0807, #2b2721 40%, #1a1613 66%, #060505);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.28), inset 0 0 8px rgba(0,0,0,.5);
+    }
+    .oc__strap::before { transform: rotate(-23deg); }
+    .oc__strap::after  { transform: rotate(23deg); }
     .oc__card-cn { font-size: 13px; }
 
     .oc__list {
