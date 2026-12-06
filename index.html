@@ -2737,6 +2737,8 @@
       // 纸面从光处开孔扩大，铺满整屏
       var wipe = easeInOutCubic(ramp(w, 0, 0.12));
       wallEl.classList.toggle('is-live', wipe > 0.82);
+      // 开孔半径为 0 时整层必须先撤掉：遮罩在合成层上偶发漏一条边（桌面首屏左缘会露出照片）
+      if (workEl) workEl.style.visibility = wipe > 0.004 ? 'visible' : 'hidden';
       // 始终保留圆形蒙版（半径扩到盖住四角即可），避免切换 mask 造成合成层错乱
       workEl.style.setProperty('--wr', (wipe * workCoverR).toFixed(1) + 'px');
 
@@ -2841,7 +2843,7 @@
       if (rideCards[0]) {
         rideCards[0].style.transform = rise >= 0.999
           ? 'none'
-          : 'translate3d(0,' + ((1 - rise) * stageH * 1.06).toFixed(1) + 'px,0)';
+          : 'translate3d(0,' + ((1 - rise) * stageH * 1.18).toFixed(1) + 'px,0)';
       }
 
       // 二：纸面再从下往上铺开，把照片墙盖掉
@@ -3016,8 +3018,11 @@
     }
 
     var lastT = 0;
+    // 系统开了「减少动画」时不做缓动，直接把画面跳到目标进度（否则这一幕幕的缓动就是多余动画）
+    var REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick(now) {
       raf = 0;
+      if (REDUCE_MOTION) { current = target; renderAt(current); lastT = 0; return; }
       // 跟随速度按帧间隔归一，基准为 60fps 下的 0.36（比原来 0.13 快约三倍）
       var dt = lastT ? Math.min(now - lastT, 50) : 16.7;
       lastT = now;
@@ -3052,20 +3057,6 @@
     }
 
     if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
-
-    function staticFrame() {
-      track.style.height = '100vh';
-      track.style.overflow = 'hidden';
-      measure();
-      place(adam, ADAM, 1, 1);
-      place(god, GOD, 1, 1);
-      halo.style.opacity = '0.30';
-      adam.style.filter = 'none';
-      god.style.filter = 'none';
-      cue.style.opacity = '0';
-      if (workEl) { workEl.style.clipPath = 'inset(0 0 0 100%)'; }
-      if (heroEl) { heroEl.style.opacity = '1'; }
-    }
 
     measure();
     requestAnimationFrame(railDrift);
@@ -3229,8 +3220,6 @@
       measure();
       current = target = fv;
       renderAt(fv);
-    } else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      staticFrame();
     } else {
       current = target = progress();
       renderAt(current);
