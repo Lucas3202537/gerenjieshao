@@ -600,17 +600,21 @@
     position: absolute;
     left: 0;
     z-index: 2;
-    top: -9vh;                 /* 卡片上下各出血，像竖幅一样被裁掉一头一尾 */
-    height: 118vh;
+    top: 0;
+    height: 100vh;             /* 卡片竖向居中，上下留白与竖屏一致 */
+    align-items: center;
     display: flex;
     will-change: transform;
   }
 
   .ride__p {
     position: relative;
-    /* 竖幅比例：高度定宽，但在偏方的横屏（iPad 4:3）上再按屏宽封顶，保证一次能看到两张 */
-    flex: 0 0 min(76vh, 46vw);
-    width: min(76vh, 46vw);
+    /* 竖幅比例 80:124 与竖屏一致；高度砍到 57vh，上下各留 21.5vh，跟手机上是同一份留白 */
+    --rw: 36.8vh;
+    flex: 0 0 var(--rw);
+    width: var(--rw);
+    height: 57vh;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -620,7 +624,7 @@
     /* 四张纯色卡：墨 / 朱 / 米 / 棕，之间留一道纸色缝 */
     background: var(--pc, transparent);
     background-clip: padding-box;
-    border-left: 3.4vh solid #f2eee6;
+    border-left: 2.2vh solid #f2eee6;
     --fg: #17140f;
   }
   .ride__p:nth-child(1) { --pc: #17140f; --fg: #f2eee6; }
@@ -648,7 +652,8 @@
     margin: 2.4vh 0 0;
     font-family: "Bodoni Moda", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
     font-weight: 400;
-    font-size: clamp(120px, 23vw, 330px);
+    font-size: clamp(96px, 11.5vw, 190px);
+    font-size: 50cqw;            /* 字随卡片宽度走 */
     line-height: .86;
     letter-spacing: .02em;
     color: var(--fg);
@@ -2217,8 +2222,7 @@
   <figure class="lb__card" role="dialog" aria-modal="true">
     <img id="lbImg" alt="" decoding="async">
     <figcaption class="lb__meta">
-      <span class="lb__no" id="lbNo">习作 01</span>
-      <span>实拍 · 2024—2026</span>
+      <span class="lb__no" id="lbNo">实拍作品01/25</span>
     </figcaption>
   </figure>
 </div>
@@ -2433,7 +2437,7 @@
       lbImg.style.width = tw + 'px';
       lbImg.style.height = th + 'px';
       lbImg.src = im.src;
-      lbNo.textContent = '习作 ' + card.dataset.card + ' / 25';
+      lbNo.textContent = '实拍作品' + card.dataset.card + '/25';
       lbReturn = card;
 
       clearTimeout(lbTimer);
