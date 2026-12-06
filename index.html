@@ -268,6 +268,7 @@
 
     .halo { width: 150vmax; height: 150vmax; left: 50%; top: 50%; }
     .bg { object-position: 43% 50%; }
+    .ride__paperbg { object-position: 43% 50%; }
   }
 
 
@@ -595,6 +596,14 @@
     clip-path: inset(100% 0 0 0);
     will-change: clip-path;
   }
+  .ride__paperbg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
 
   /* 「手」卡从底下升起时，亚当单独跟着一起上来 */
   .ride__rise {
@@ -629,7 +638,7 @@
     /* 四张纯色卡：墨 / 朱 / 米 / 棕，之间留一道纸色缝 */
     background: var(--pc, transparent);
     background-clip: padding-box;
-    border-left: 3.4vh solid #f2eee6;
+    border-left: 3.4vh solid transparent;
     --fg: #17140f;
   }
   .ride__p:nth-child(1) { --pc: #17140f; --fg: #f2eee6; }
@@ -2079,7 +2088,7 @@
 
    <!-- ===== 第三幕：横向穿行 ===== -->
    <div class="ride" id="ride" aria-label="横向穿行">
-    <div class="ride__paper" id="ridePaper" aria-hidden="true"></div>
+    <div class="ride__paper" id="ridePaper" aria-hidden="true"><img class="ride__paperbg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZTNbbCMTFouxZQx1f15cOEDTnzd" alt="" decoding="async"></div>
     <div class="ride__rise" id="rideRise" aria-hidden="true">
       <img class="fig fig--adam" id="adamRise" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C36ebubCWoi5FPxJ2Iqcfjdbnoh" alt="" decoding="async">
     </div>
@@ -2296,6 +2305,7 @@
     var rideRail = document.getElementById('rideRail');
     var rideCards = Array.prototype.slice.call(document.querySelectorAll('.ride__p'));
     var ridePaper = document.getElementById('ridePaper');
+    var PAPER_BG = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZTNbbCMTFouxZQx1f15cOEDTnzd';
     var rideRise = document.getElementById('rideRise');
     var adamRise = document.getElementById('adamRise');
     var workTxt = document.getElementById('workTxt');
@@ -2936,7 +2946,9 @@
       var open = easeInOutCubic(ramp(rp, 0.05, 0.155));
       ridePaper.style.clipPath = 'inset(' + ((1 - open) * 100).toFixed(2) + '% 0 0 0)';
       // 铺满后整幕补一层纸色：两侧留白不再透出前一幕（Safari 的 clip 偶发漏画）
-      rideEl.style.background = open >= 0.999 ? '#f2eee6' : '';
+      rideEl.style.background = open >= 0.999
+        ? '#0e0c0a url(' + PAPER_BG + ') center/cover no-repeat'
+        : '';
 
       // 纸铺满时，后面几张卡顺着横移一起淡入，避免空纸一顿再突然冒出来
       var fade = ramp(rp, 0.152, 0.20).toFixed(3);
