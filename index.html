@@ -59,6 +59,32 @@
     background: #0e0c0a;
   }
 
+  /* 脚本没跑起来（被拦 / 没下完 / 报错）时只留开屏，
+     别把后面几幕叠在一块：整页看起来像坏了，其实是 JS 没执行 */
+  .stage:not(.is-live) > .work,
+  .stage:not(.is-live) > .ride,
+  .stage:not(.is-live) > .index,
+  .stage:not(.is-live) > .outro {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .njs {
+    position: fixed;
+    left: 50%;
+    bottom: 5vh;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 10px 18px;
+    font: 13px/1.6 "Cormorant Garamond", "Songti SC", serif;
+    letter-spacing: .04em;
+    color: rgba(242, 238, 230, .78);
+    background: rgba(14, 12, 10, .55);
+    border: 1px solid rgba(242, 238, 230, .18);
+    z-index: 40;
+  }
+
   /* ===== 背景层 ===== */
   .bg {
     position: absolute;
@@ -1880,6 +1906,7 @@
 </head>
 <body>
 
+<noscript><p class="njs">这个页面需要 JavaScript：请用 Chrome / Edge 打开，或在浏览器里刷新一次。</p></noscript>
 <div class="track" id="track">
   <section class="stage" id="stage" aria-label="作品集">
    <div class="hero" id="hero">
@@ -3212,6 +3239,9 @@
       window.addEventListener('orientationchange', onResize);
       window.addEventListener('load', onResize);
     }
+
+    // 到这里才算初始化成功，放行后面几幕（失败则只留开屏，不留一堆叠坏的层）
+    stage.classList.add('is-live');
   })();
 </script>
 
