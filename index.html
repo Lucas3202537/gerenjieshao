@@ -1256,12 +1256,12 @@
     .oc__list li {
       justify-content: flex-start;
       align-items: baseline;
-      padding: 1.2vh 0;
+      padding: calc(1.2vh * var(--ocs, 1)) 0;
       border-top: 1px solid rgba(23, 20, 15, .16);
     }
     .oc__list li:first-child { border-top: 1px solid rgba(23, 20, 15, .16); }
-    .oc__k { font-size: clamp(19px, 2.08vw, 31px); margin-right: .45em; }
-    .oc__v { font-size: clamp(46px, 4.5vw, 78px); }
+    .oc__k { font-size: calc(clamp(19px, 2.08vw, 31px) * var(--ocs, 1)); margin-right: .45em; }
+    .oc__v { font-size: calc(clamp(46px, 4.5vw, 78px) * var(--ocs, 1)); }
 
     .oc__notes {
       position: absolute;
@@ -1274,8 +1274,8 @@
       display: block;
       margin: 0;
       border-top: 1px solid rgba(23, 20, 15, .16);
-      padding: 1.2vh 0 1.1vh;
-      font-size: clamp(30px, 3.1vw, 46px);
+      padding: calc(1.2vh * var(--ocs, 1)) 0 calc(1.1vh * var(--ocs, 1));
+      font-size: calc(clamp(30px, 3.1vw, 46px) * var(--ocs, 1));
       line-height: 1.24;
     }
 
@@ -2713,6 +2713,28 @@
       });
 
       fitContact();
+      fitContactWide();
+    }
+
+    // 宽屏联络页：窗口太矮时清单会压到下面那段话，按可用高度整体缩一档
+    function fitContactWide() {
+      var ocEl = document.querySelector('.oc');
+      var list = document.querySelector('.oc__list');
+      var notes = document.querySelector('.oc__notes');
+      if (!ocEl || !list || !notes) return;
+      if (portraitMode) { ocEl.style.removeProperty('--ocs'); return; }
+      ocEl.style.setProperty('--ocs', '1');
+      var s = 1;
+      for (var i = 0; i < 3; i++) {
+        var lr = list.getBoundingClientRect();
+        var nr = notes.getBoundingClientRect();
+        var avail = nr.bottom - lr.top;          // 两端锚点固定，这段可用高度不随字号变
+        var need = lr.height + nr.height;         // 两块的净高度
+        if (need + 6 <= avail) break;             // 还塞得下就不动，保住原来的字号
+        var k = (avail - 6) / need;
+        s = Math.max(0.72, s * k);
+        ocEl.style.setProperty('--ocs', s.toFixed(3));
+      }
     }
 
     // 竖屏联络页：上下 CONTACT 巨字与「回到开头」全部按实测像素归位，不用 vh
