@@ -236,6 +236,16 @@
     to { opacity: 0; visibility: hidden; }
   }
 
+  /* JS 没能摆好人物时的兜底构图：纯 CSS，按自身尺寸百分比定位，与正常路径同一位形 */
+  .stage--fallback .fig--god {
+    -webkit-transform: translate(29.6%, calc(35.4vh - 62.2%)) rotate(-70deg) !important;
+    transform: translate(29.6%, calc(35.4vh - 62.2%)) rotate(-70deg) !important;
+  }
+  .stage--fallback .fig--adam {
+    -webkit-transform: translate(-52.6%, calc(72.7vh - 22.1%)) rotate(-62deg) !important;
+    transform: translate(-52.6%, calc(72.7vh - 22.1%)) rotate(-62deg) !important;
+  }
+
   /* ===== 窄屏 / 竖屏 ===== */
   @media (max-aspect-ratio: 1/1) {
 
@@ -2200,8 +2210,42 @@
 </div>
 
 <script>
+  // 独立的小哨兵：主脚本要是整段没跑起来（解析失败 / 被拦），也别让首屏停在没摆好的图上
+  setTimeout(function () {
+    var st = document.getElementById('stage');
+    if (!st || st.classList.contains('is-live')) return;
+    st.classList.add('stage--fallback');
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;bottom:8px;right:8px;z-index:99;padding:8px 10px;' +
+      'font:12px/1.5 ui-monospace,monospace;color:#fff;background:rgba(168,53,42,.92);white-space:pre-wrap';
+    d.textContent = '脚本没有完整执行，已切到兜底版式';
+    document.body.appendChild(d);
+  }, 900);
+</script>
+
+<script>
   (function () {
     'use strict';
+
+    // 出错时别让首屏停在没摆好的图上：留一条能看清原因的红条，并切到 CSS 兜底构图
+    function showDbg(msg) {
+      var d = document.getElementById('dbg');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'dbg';
+        d.style.cssText = 'position:fixed;left:8px;bottom:8px;right:8px;z-index:99;padding:8px 10px;' +
+          'font:12px/1.5 ui-monospace,monospace;color:#fff;background:rgba(168,53,42,.92);' +
+          'white-space:pre-wrap;word-break:break-all;border-radius:6px';
+        document.body.appendChild(d);
+      }
+      d.textContent += msg + '\n';
+      var st = document.getElementById('stage');
+      if (st) st.classList.add('stage--fallback');
+    }
+    window.addEventListener('error', function (e) {
+      showDbg('ERR ' + (e.message || '') + ' @' + (e.lineno || 0));
+    });
+    try {
 
     var stage = document.getElementById('stage');
     var track = document.getElementById('track');
@@ -3268,6 +3312,16 @@
 
     // 到这里才算初始化成功，放行后面几幕（失败则只留开屏，不留一堆叠坏的层）
     stage.classList.add('is-live');
+
+    // 校验：人物真摆上去了吗？没摆上就切 CSS 兜底并把量到的尺寸写在红条上
+    setTimeout(function () {
+      if (!god.style.transform) {
+        showDbg('未定位 stage=' + stageW + 'x' + stageH + ' portrait=' + portraitMode);
+      }
+    }, 500);
+    } catch (err) {
+      showDbg('CATCH ' + (err && err.message ? err.message : String(err)));
+    }
   })();
 </script>
 
