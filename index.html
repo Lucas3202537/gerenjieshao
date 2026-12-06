@@ -600,21 +600,17 @@
     position: absolute;
     left: 0;
     z-index: 2;
-    top: 0;
-    height: 100vh;             /* 卡片竖向居中，上下留白与竖屏一致 */
-    align-items: center;
+    top: -3.1vh;               /* 高度 118vh 缩 10% 后，上下各出血 3.1vh */
+    height: 106.2vh;
     display: flex;
     will-change: transform;
   }
 
   .ride__p {
     position: relative;
-    /* 竖幅比例 80:124 与竖屏一致；高度砍到 57vh，上下各留 21.5vh，跟手机上是同一份留白 */
-    --rw: 36.8vh;
-    flex: 0 0 var(--rw);
-    width: var(--rw);
-    height: 57vh;
-    container-type: inline-size;
+    /* 竖幅比例：高度定宽，但在偏方的横屏（iPad 4:3）上再按屏宽封顶，保证一次能看到两张 */
+    flex: 0 0 min(76vh, 46vw);
+    width: min(76vh, 46vw);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -624,7 +620,7 @@
     /* 四张纯色卡：墨 / 朱 / 米 / 棕，之间留一道纸色缝 */
     background: var(--pc, transparent);
     background-clip: padding-box;
-    border-left: 2.2vh solid #f2eee6;
+    border-left: 3.4vh solid #f2eee6;
     --fg: #17140f;
   }
   .ride__p:nth-child(1) { --pc: #17140f; --fg: #f2eee6; }
@@ -652,8 +648,7 @@
     margin: 2.4vh 0 0;
     font-family: "Bodoni Moda", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
     font-weight: 400;
-    font-size: clamp(96px, 11.5vw, 190px);
-    font-size: 50cqw;            /* 字随卡片宽度走 */
+    font-size: clamp(120px, 23vw, 330px);
     line-height: .86;
     letter-spacing: .02em;
     color: var(--fg);
