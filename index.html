@@ -2590,6 +2590,12 @@
     var workCoverR = 900;
 
     function measure() {
+      // 有的容器（App 内置浏览器）把 100vh / 100svh 算成很矮的一条，
+      // 舞台比窗口矮太多就按窗口高钉住，不然首屏会按横版比例放大错位
+      var vh = window.innerHeight || 0;
+      if (vh > 320 && (stage.clientHeight < vh * 0.75 || stage.clientHeight > vh * 1.6)) {
+        stage.style.height = vh + 'px';
+      }
       stageW = stage.clientWidth;
       stageH = stage.clientHeight;
       // 开孔圆心在 46%/47%，取四个角里最远的距离作为铺满半径
@@ -3022,6 +3028,10 @@
     var REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick(now) {
       raf = 0;
+      if (stage.clientWidth !== stageW || stage.clientHeight !== stageH) {
+        measure();
+        lastColor = -1;
+      }
       if (REDUCE_MOTION) { current = target; renderAt(current); lastT = 0; return; }
       // 跟随速度按帧间隔归一，基准为 60fps 下的 0.36（比原来 0.13 快约三倍）
       var dt = lastT ? Math.min(now - lastT, 50) : 16.7;
@@ -3227,6 +3237,33 @@
       window.addEventListener('resize', onResize);
       window.addEventListener('orientationchange', onResize);
       window.addEventListener('load', onResize);
+
+      // 有些容器（App 内置浏览器 / 分屏 / 折叠屏）改尺寸时不发 resize，
+      // 舞台量到的还是旧尺寸，人物就会按旧比例放大错位 —— 用 ResizeObserver 兜住
+      var lastW = stage.clientWidth, lastH = stage.clientHeight;
+      function recheck() {
+        var w = stage.clientWidth, h = stage.clientHeight;
+        if (!w || !h || (w === lastW && h === lastH)) return;
+        lastW = w; lastH = h;
+        measure();
+        lastColor = -1;
+        renderAt(current);
+      }
+      if (window.ResizeObserver) {
+        try { new ResizeObserver(recheck).observe(stage); } catch (err) {}
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', recheck);
+      }
+      // 容器刚起来时尺寸可能还没定下来：头两秒逐帧核对，之后交给 ResizeObserver
+      var bootUntil = Date.now() + 2000;
+      function bootCheck() {
+        recheck();
+        if (Date.now() < bootUntil) requestAnimationFrame(bootCheck);
+      }
+      requestAnimationFrame(bootCheck);
+      setTimeout(recheck, 240);
+      setTimeout(recheck, 900);
     }
 
     // 到这里才算初始化成功，放行后面几幕（失败则只留开屏，不留一堆叠坏的层）
