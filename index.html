@@ -596,6 +596,24 @@
     will-change: clip-path;
   }
 
+  /* cards 全部滑走之后：亚当与背景同时回来，位置沿用开屏初始的方位 */
+  .ride__ret {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    will-change: opacity;
+    pointer-events: none;
+    background: #0e0c0a;
+  }
+  .ride__ret .bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .ride__rail {
     position: absolute;
     left: 0;
@@ -2071,6 +2089,10 @@
    <!-- ===== 第三幕：横向穿行 ===== -->
    <div class="ride" id="ride" aria-label="横向穿行">
     <div class="ride__paper" id="ridePaper" aria-hidden="true"></div>
+    <div class="ride__ret" id="rideRet" aria-hidden="true">
+      <img class="bg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NdAYbVL1AoZuayxiA4rcpVYznpe" alt="" decoding="async">
+      <img class="fig fig--adam" id="adamRet" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C36ebubCWoi5FPxJ2Iqcfjdbnoh" alt="" decoding="async">
+    </div>
     <div class="ride__rail" id="rideRail">
       <section class="ride__p">
         <span class="ride__no">01 — 起手 · 2020</span>
@@ -2284,6 +2306,8 @@
     var rideRail = document.getElementById('rideRail');
     var rideCards = Array.prototype.slice.call(document.querySelectorAll('.ride__p'));
     var ridePaper = document.getElementById('ridePaper');
+    var rideRet = document.getElementById('rideRet');
+    var adamRet = document.getElementById('adamRet');
     var workTxt = document.getElementById('workTxt');
     var wallCols = Array.prototype.slice.call(document.querySelectorAll('.wall__col'));
     // 每条列一条无限轨道：整列内容正序复制 3 份，JS 按像素取模匀速上移（首尾绝对接续，无跳变）
@@ -2621,7 +2645,7 @@
     });
 
     // 滚动行程分配：第一幕 1.6 屏，第二幕 3.8 屏
-    var HERO_SCREENS = 1.1, WORK_SCREENS = 2.8, INDEX_SCREENS = 2.8, RIDE_SCREENS = 3.2, OUTRO_SCREENS = 3.0, TOTAL_SCREENS = 12.9;
+    var HERO_SCREENS = 1.1, WORK_SCREENS = 2.8, INDEX_SCREENS = 2.8, RIDE_SCREENS = 3.6, OUTRO_SCREENS = 3.0, TOTAL_SCREENS = 13.3;
 
     // 素材几何：指尖在原图中的相对坐标
     var ADAM = { tip: [0.807, 0.221], target: [0.455, 0.516], off: [-0.115, 0.105] };
@@ -2910,13 +2934,13 @@
       }
 
       // 二：纸面再从下往上铺开，把照片墙盖掉
-      var open = easeInOutCubic(ramp(rp, 0.05, 0.155));
+      var open = easeInOutCubic(ramp(rp, 0.035, 0.125));
       ridePaper.style.clipPath = 'inset(' + ((1 - open) * 100).toFixed(2) + '% 0 0 0)';
       // 铺满后整幕补一层纸色：两侧留白不再透出前一幕（Safari 的 clip 偶发漏画）
       rideEl.style.background = open >= 0.999 ? '#f2eee6' : '';
 
       // 纸铺满时，后面几张卡顺着横移一起淡入，避免空纸一顿再突然冒出来
-      var fade = ramp(rp, 0.152, 0.20).toFixed(3);
+      var fade = ramp(rp, 0.115, 0.155).toFixed(3);
       for (var ci = 1; ci < rideCards.length; ci++) {
         if (rideCards[ci].style.opacity !== fade) rideCards[ci].style.opacity = fade;
       }
@@ -2924,7 +2948,7 @@
       if (rideCards[0]) rideCards[0].style.borderLeftColor = open >= 0.999 ? '' : 'transparent';
 
       // 三：纸铺开后，整条轨道才开始横移，最后一张卡停到屏幕正中
-      var t = ramp(rp, 0.155, 1);
+      var t = ramp(rp, 0.145, 0.755);
       var lastP = rideCards[rideCards.length - 1];
       var firstP = rideCards[0];
       var maxX = 0, base = 0;
@@ -2937,7 +2961,16 @@
         // 起步时「手」先单独居中，再从这里往左走
         base = stageW / 2 - cx1;
       }
-      rideRail.style.transform = 'translate3d(' + (base * (1 - t) - maxX * t).toFixed(1) + 'px,0,0)';
+      // 四：卡片继续往左滑，整条轨道彻底滑出画面
+      var out = easeInOutCubic(ramp(rp, 0.755, 0.845));
+      var exitX = stageW / 2 + (lastP ? lastP.offsetWidth / 2 : 0) + 24;
+
+      // 五：卡片走空后，亚当与背景一起回来（方位沿用开屏初始）
+      var back = easeOutCubic(ramp(rp, 0.85, 0.93));
+      rideRet.style.opacity = back.toFixed(3);
+      if (back > 0) place(adamRet, ADAM, 0, 0);
+
+      rideRail.style.transform = 'translate3d(' + (base * (1 - t) - maxX * t - exitX * out).toFixed(1) + 'px,0,0)';
     }
 
 
