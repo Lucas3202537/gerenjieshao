@@ -558,8 +558,9 @@
 
   .ride__p {
     position: relative;
-    flex: 0 0 76vh;            /* 竖幅比例，宽度跟着高度走 */
-    width: 76vh;
+    /* 竖幅比例：高度定宽，但在偏方的横屏（iPad 4:3）上再按屏宽封顶，保证一次能看到两张 */
+    flex: 0 0 min(76vh, 46vw);
+    width: min(76vh, 46vw);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -569,7 +570,7 @@
     /* 四张纯色卡：墨 / 朱 / 米 / 棕，之间留一道纸色缝 */
     background: var(--pc, transparent);
     background-clip: padding-box;
-    border-left: 2.4vw solid #f2eee6;
+    border-left: 3.4vh solid #f2eee6;
     --fg: #17140f;
   }
   .ride__p:nth-child(1) { --pc: #17140f; --fg: #f2eee6; }
@@ -580,7 +581,7 @@
   .ride__rail::before,
   .ride__rail::after {
     content: "";
-    flex: 0 0 19vw;
+    flex: 0 0 8vh;
   }
 
   .ride__no {
@@ -2819,6 +2820,8 @@
       // 二：纸面再从下往上铺开，把照片墙盖掉
       var open = easeInOutCubic(ramp(rp, 0.05, 0.155));
       ridePaper.style.clipPath = 'inset(' + ((1 - open) * 100).toFixed(2) + '% 0 0 0)';
+      // 铺满后整幕补一层纸色：两侧留白不再透出前一幕（Safari 的 clip 偶发漏画）
+      rideEl.style.background = open >= 0.999 ? '#f2eee6' : '';
 
       // 纸铺满时，后面几张卡顺着横移一起淡入，避免空纸一顿再突然冒出来
       var fade = ramp(rp, 0.152, 0.20).toFixed(3);
